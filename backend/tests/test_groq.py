@@ -14,8 +14,8 @@ from django.conf import settings
 from groq import Groq
 
 def test_groq_connection():
-    """Test the Groq API connection with Llama 3"""
-    print("\n=== Testing Groq API Connection with Llama 3 ===")
+    """Test the Groq API connection"""
+    print("\n=== Testing Groq API Connection ===")
     
     # Get the API key
     api_key = settings.GROQ_API_KEY
@@ -29,12 +29,12 @@ def test_groq_connection():
     try:
         # Make a simple test request
         response = client.chat.completions.create(
-            model="llama-3.3-70b-versatile",
+            model="openai/gpt-oss-120b",
             messages=[
                 {"role": "system", "content": "You are a helpful interview preparation assistant."},
                 {"role": "user", "content": "What's a good answer to 'tell me about yourself'?"}
             ],
-            max_tokens=200
+            max_tokens=800
         )
         
         # Print the response

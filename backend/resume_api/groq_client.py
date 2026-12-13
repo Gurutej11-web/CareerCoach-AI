@@ -4,6 +4,10 @@ import uuid
 import traceback
 from groq import Groq
 
+GROQ_MODEL = "openai/gpt-oss-120b"
+# Keeps the model's reasoning short; reasoning counts toward max_tokens.
+GROQ_OPTIONS = {"extra_body": {"reasoning_effort": "low"}}
+
 _client = None
 
 
@@ -17,10 +21,10 @@ def get_groq_client():
     return _client
 
 class InterviewChatbot:
-    """Groq-powered interview preparation chatbot using Llama 3"""
+    """Groq-powered interview preparation chatbot"""
     
     def __init__(self):
-        self.model = "llama-3.3-70b-versatile"
+        self.model = GROQ_MODEL
         self.predefined_faqs = {
             "tell me about yourself": "When answering 'Tell me about yourself', focus on your professional background, relevant skills, and experiences. Start with a brief introduction, highlight key achievements, and connect your background to the job you're applying for. Keep it concise (1-2 minutes) and avoid personal details not relevant to the position.",
             "what are your strengths": "When discussing strengths, choose 2-3 qualities relevant to the position. Provide specific examples that demonstrate these strengths in action. Focus on skills that will add value to the company and try to align them with the job requirements.",
@@ -130,7 +134,7 @@ class InterviewChatbot:
         return base
 
     def get_response(self, user_message, session_messages=None, mode='advice', job_posting=None):
-        """Get a response from the Groq chatbot using Llama 3"""
+        """Get a response from the Groq chatbot"""
         # Try Groq/Llama3 first as our primary method
         try:
             print(f"Attempting to call Groq API with message: {user_message}")
@@ -156,7 +160,8 @@ class InterviewChatbot:
                 model=self.model,
                 messages=messages,
                 temperature=0.7,
-                max_tokens=500
+                max_tokens=1100,
+                **GROQ_OPTIONS,
             )
 
             # Extract and return the response text
@@ -203,7 +208,8 @@ class InterviewChatbot:
                     {"role": "user", "content": f"Original question: {question}\n\nCandidate's answer: {transcript}"},
                 ],
                 temperature=0.7,
-                max_tokens=80,
+                max_tokens=680,
+                **GROQ_OPTIONS,
             )
             return response.choices[0].message.content.strip().strip('"')
         except Exception as e:
@@ -232,7 +238,8 @@ class InterviewChatbot:
                     {"role": "user", "content": f"Question: {user_message}\n\nAnswer: {bot_response}"},
                 ],
                 temperature=0.7,
-                max_tokens=150,
+                max_tokens=750,
+                **GROQ_OPTIONS,
             )
             lines = response.choices[0].message.content.strip().split("\n")
             return [line.strip("-•* ").strip() for line in lines if line.strip()][:3]
