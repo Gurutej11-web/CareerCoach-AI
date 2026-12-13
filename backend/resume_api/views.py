@@ -51,7 +51,7 @@ from .interview_analyzer import InterviewAnalyzer
 from . import azure_language_client
 from . import azure_speech_client
 from . import azure_language_client
-from .groq_client import GROQ_MODEL, GROQ_OPTIONS, InterviewChatbot, get_groq_client
+from .groq_client import GROQ_MODEL, GROQ_OPTIONS, PLAIN_TEXT_RULE, InterviewChatbot, get_groq_client
 import json
 
 # Initialize the resume analyzer and interview chatbot
@@ -606,7 +606,7 @@ def ai_tools_generate(request):
         response = client.chat.completions.create(
             model=GROQ_MODEL,
             messages=[
-                {"role": "system", "content": system_prompt},
+                {"role": "system", "content": system_prompt + PLAIN_TEXT_RULE},
                 {"role": "user", "content": user_input},
             ],
             temperature=0.7,

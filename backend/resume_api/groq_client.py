@@ -7,6 +7,11 @@ from groq import Groq
 GROQ_MODEL = "openai/gpt-oss-120b"
 # Keeps the model's reasoning short; reasoning counts toward max_tokens.
 GROQ_OPTIONS = {"extra_body": {"reasoning_effort": "low"}}
+# The app shows replies as plain text, so Markdown would appear as raw symbols.
+PLAIN_TEXT_RULE = (
+    "\n\nWrite in plain text only: no Markdown, tables, headings, asterisks, or emoji. "
+    "Use short paragraphs, and start list items with a simple dash."
+)
 
 _client = None
 
@@ -131,11 +136,11 @@ class InterviewChatbot:
                 "\n\nThe user is preparing for this specific job posting — tailor every answer "
                 "to its role, requirements, and terminology wherever relevant:\n" + job_posting[:3000]
             )
-        return base
+        return base + PLAIN_TEXT_RULE + " Stay under 180 words."
 
     def get_response(self, user_message, session_messages=None, mode='advice', job_posting=None):
         """Get a response from the Groq chatbot"""
-        # Try Groq/Llama3 first as our primary method
+        # Try Groq first as our primary method
         try:
             print(f"Attempting to call Groq API with message: {user_message}")
             # Prepare conversation history
@@ -155,7 +160,7 @@ class InterviewChatbot:
             # Add the current user message
             messages.append({"role": "user", "content": user_message})
 
-            # Call Groq API using Llama 3
+            # Call the Groq API
             response = get_groq_client().chat.completions.create(
                 model=self.model,
                 messages=messages,
